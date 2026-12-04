@@ -1,13 +1,13 @@
-# 🌌 Interactive 3D Solar System Explorer & Astrophysics Lab (Pure Java)
+#  Interactive 3D Solar System Explorer & Astrophysics Lab 
 
 A **100% Pure Java** (standard JDK Swing/AWT, zero external dependencies) interactive 3D Deep Space Solar System Explorer and Astronomy Learning Lab — running both **natively on desktop** and **live in the browser (Desktop & Mobile)** on GitHub Pages via CheerpJ WebAssembly JVM.
 
 🔗 **Live Public Web App (GitHub Pages):**  
-👉 **[https://tharun-kumaran.github.io/solar-system-explorer-java/](https://tharun-kumaran.github.io/solar-system-explorer-java/)**
+ **[https://tharun-kumaran.github.io/solar-system-explorer-java/](https://tharun-kumaran.github.io/solar-system-explorer-java/)**
 
 ---
 
-## ✨ Key Features & Learning Outcomes
+##  Key Features & Learning Outcomes
 
 ### 1. Custom 3D Deep Space Software Renderer
 - 60 FPS perspective-projected 3D Solar System built from scratch in pure Java (`Graphics2D` + custom 3D vector math).
@@ -30,7 +30,7 @@ A **100% Pure Java** (standard JDK Swing/AWT, zero external dependencies) intera
 
 ---
 
-## 🚀 Run Locally (Desktop)
+##  Run Locally (Desktop)
 
 Requires **Java 8 or newer** (JDK/JRE):
 
