@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Solar System Explorer & Astrophysics Lab — Pure Java</title>
+  <script src="https://cjrtnc.leaningtech.com/4.0/loader.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060914;
+      color: #e8f2fc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #app-stage {
+      width: 100vw;
+      height: 100dvh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, #0e172e 0%, #060914 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(0, 232, 255, 0.2);
+      border-top-color: #00e8ff;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 {
+      font-size: clamp(1.1rem, 3.8vw, 1.6rem);
+      color: #00e8ff;
+      letter-spacing: 0.04em;
+    }
+    p {
+      max-width: 420px;
+      font-size: 0.92rem;
+      color: #9bb8d6;
+      line-height: 1.5;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 232, 255, 0.12);
+      border: 1px solid rgba(0, 232, 255, 0.35);
+      color: #cceeff;
+      font-size: 0.78rem;
+      text-decoration: none;
+    }
+    .pill:hover { background: rgba(0, 232, 255, 0.24); }
+    #floating-dl {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      z-index: 50;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <h1>3D SOLAR SYSTEM EXPLORER &amp; ASTROPHYSICS LAB</h1>
+    <p id="status-text">Initializing Pure Java WebAssembly Runtime (CheerpJ) and loading <code>SolarSystemAR.jar</code>...</p>
+    <div class="badge-row">
+      <span class="pill">100% Pure Java (Swing / AWT)</span>
+      <span class="pill">Responsive Desktop &amp; Mobile</span>
+      <a class="pill" href="./SolarSystemAR.jar" download>Download Desktop JAR</a>
+    </div>
+  </div>
+
+  <div id="app-stage"></div>
+
+  <a id="floating-dl" class="pill" href="https://github.com/Tharun-Kumaran/solar-system-explorer-java" target="_blank" rel="noopener">GitHub / Source</a>
+
+  <script>
+    (async function bootPureJavaApp() {
+      const statusEl = document.getElementById("status-text");
+      const overlay = document.getElementById("loading-overlay");
+      const stage = document.getElementById("app-stage");
+
+      try {
+        await cheerpjInit({ version: 8 });
+
+        const w = Math.max(360, window.innerWidth);
+        const h = Math.max(520, window.innerHeight);
+        cheerpjCreateDisplay(w, h, stage);
+
+        // Resolve JAR path cleanly on both localhost and GitHub Pages (/repo-name/)
+        let basePath = window.location.pathname;
+        if (basePath.endsWith("index.html")) {
+          basePath = basePath.slice(0, -"index.html".length);
+        }
+        if (!basePath.endsWith("/")) basePath += "/";
+        const jarPath = "/app" + basePath + "SolarSystemAR.jar";
+
+        statusEl.textContent = "Launching Pure Java 3D Solar System Lab...";
+        // Hide overlay once JVM starts rendering Swing window
+        setTimeout(() => overlay.classList.add("hidden"), 1800);
+
+        await cheerpjRunJar(jarPath);
+      } catch (err) {
+        statusEl.innerHTML =
+          "Could not start WebAssembly JVM: " + err +
+          "<br><br>You can still download and run <code>SolarSystemAR.jar</code> locally with <code>java -jar SolarSystemAR.jar</code>.";
+      }
+    })();
+  </script>
+</body>
+</html>
