@@ -166,9 +166,6 @@ public class SolarSystemARApp extends JFrame {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
-            } catch (Exception ignored) {}
             SolarSystemARApp app = new SolarSystemARApp();
             app.setVisible(true);
         });

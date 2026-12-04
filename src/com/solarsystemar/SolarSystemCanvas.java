@@ -99,7 +99,7 @@ public class SolarSystemCanvas extends JPanel {
         initAsteroids();
         initMouseAndKeyboardListeners();
 
-        Timer timer = new Timer(16, e -> tick());
+        Timer timer = new Timer(20, e -> tick());
         timer.start();
     }
 
