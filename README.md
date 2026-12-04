@@ -1,6 +1,6 @@
-#  Interactive 3D Solar System Explorer & Astrophysics Lab 
+# VR 3D Solar System Explorer & Astrophysics Lab
 
-A **100% Pure Java** (standard JDK Swing/AWT, zero external dependencies) interactive 3D Deep Space Solar System Explorer and Astronomy Learning Lab — running both **natively on desktop** and **live in the browser (Desktop & Mobile)** on GitHub Pages via CheerpJ WebAssembly JVM.
+An interactive **VR 3D Deep Space Solar System Explorer & Astronomy Learning Lab** built in Java (standard JDK Swing/AWT, zero external dependencies) — running both **natively on desktop** and **live in the browser (Desktop & Mobile)** on GitHub Pages via CheerpJ WebAssembly JVM.
 
 🔗 **Live Public Web App (GitHub Pages):**  
  **[https://tharun-kumaran.github.io/solar-system-explorer-java/](https://tharun-kumaran.github.io/solar-system-explorer-java/)**

@@ -557,7 +557,7 @@ public class SolarSystemCanvas extends JPanel {
         g.setFont(new Font("Monospaced", Font.BOLD, 12));
         g.setColor(new Color(0, 238, 255));
         String focus = (selectedPlanet != null) ? selectedPlanet.name.toUpperCase() : "FULL SOLAR SYSTEM";
-        g.drawString("DEEP SPACE LAB // " + focus, 28, 33);
+        g.drawString("VR SOLAR LAB // " + focus, 28, 33);
 
         g.setFont(new Font("Monospaced", Font.PLAIN, 10));
         g.setColor(new Color(160, 210, 235));

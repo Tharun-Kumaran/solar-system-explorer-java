@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Solar System Explorer & Astrophysics Lab — Pure Java</title>
+  <title>VR 3D Solar System Explorer & Astrophysics Lab</title>
   <script src="https://cjrtnc.leaningtech.com/4.0/loader.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,10 +90,10 @@
 <body>
   <div id="loading-overlay">
     <div class="spinner"></div>
-    <h1>3D SOLAR SYSTEM EXPLORER &amp; ASTROPHYSICS LAB</h1>
-    <p id="status-text">Initializing Pure Java WebAssembly Runtime (CheerpJ) and loading <code>SolarSystemAR.jar</code>...</p>
+    <h1>VR 3D SOLAR SYSTEM EXPLORER &amp; ASTROPHYSICS LAB</h1>
+    <p id="status-text">Initializing WebAssembly Runtime (CheerpJ) and loading <code>SolarSystemAR.jar</code>...</p>
     <div class="badge-row">
-      <span class="pill">100% Pure Java (Swing / AWT)</span>
+      <span class="pill">VR Stereo 3D &amp; Deep Space</span>
       <span class="pill">Responsive Desktop &amp; Mobile</span>
       <a class="pill" href="./SolarSystemAR.jar" download>Download Desktop JAR</a>
     </div>
@@ -124,7 +124,7 @@
         if (!basePath.endsWith("/")) basePath += "/";
         const jarPath = "/app" + basePath + "SolarSystemAR.jar";
 
-        statusEl.textContent = "Launching Pure Java 3D Solar System Lab...";
+        statusEl.textContent = "Launching VR 3D Solar System Lab...";
         // Hide overlay once JVM starts rendering Swing window
         setTimeout(() => overlay.classList.add("hidden"), 1800);
 

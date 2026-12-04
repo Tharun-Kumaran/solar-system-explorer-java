@@ -32,7 +32,7 @@ public class SolarSystemARApp extends JFrame {
     private boolean panelVisible = true;
 
     public SolarSystemARApp() {
-        super("Interactive 3D Solar System Explorer & Astrophysics Lab — Pure Java");
+        super("VR 3D Solar System Explorer & Astrophysics Lab");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
         int initW = Math.min(1280, Math.max(360, screen.width));
@@ -104,7 +104,7 @@ public class SolarSystemARApp extends JFrame {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 6));
         bar.setBackground(PANEL_BG);
 
-        JLabel brand = new JLabel(" DEEP SPACE LAB ");
+        JLabel brand = new JLabel(" VR SOLAR LAB ");
         brand.setFont(new Font("SansSerif", Font.BOLD, 12));
         brand.setForeground(ACCENT);
         bar.add(brand);

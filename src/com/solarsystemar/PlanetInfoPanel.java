@@ -33,7 +33,7 @@ public class PlanetInfoPanel extends JPanel {
     private final String[] tabNames = {"Inspect", "Compare", "Physics", "Quiz"};
 
     // Tab 1: Inspect widgets
-    private final JLabel titleLabel = new JLabel("SOLAR SYSTEM LAB");
+    private final JLabel titleLabel = new JLabel("VR SOLAR SYSTEM LAB");
     private final JLabel typeLabel = new JLabel("Heliocentric Deep Space Overview");
     private final JLabel distVal = new JLabel("—");
     private final JLabel lightVal = new JLabel("—");
@@ -498,7 +498,7 @@ public class PlanetInfoPanel extends JPanel {
     public void showPlanet(PlanetData p) {
         this.currentPlanet = p;
         if (p == null) {
-            titleLabel.setText("SOLAR SYSTEM LAB");
+            titleLabel.setText("VR SOLAR SYSTEM LAB");
             typeLabel.setText("Heliocentric Deep Space Overview");
             distVal.setText("0 – 30.05 AU");
             lightVal.setText("0 – 4 hr 10 min");
