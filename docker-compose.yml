@@ -1,0 +1,7 @@
+services:
+  vr-solar-system:
+    build: .
+    container_name: vr-solar-system-lab
+    ports:
+      - "8080:80"
+    restart: unless-stopped

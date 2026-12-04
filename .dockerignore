@@ -1,0 +1,8 @@
+.git
+build/
+target/
+web/
+SolarSystemAR.jar
+*.class
+.DS_Store
+Thumbs.db

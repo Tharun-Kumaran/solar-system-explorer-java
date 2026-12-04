@@ -30,6 +30,25 @@ An interactive **VR 3D Deep Space Solar System Explorer & Astronomy Learning Lab
 
 ---
 
+## Run with Docker (Recommended)
+
+Everything (TeaVM Java web build + Desktop JAR + Nginx web server) is containerized in a multi-stage `Dockerfile`:
+
+```bash
+docker compose up --build
+```
+
+Or with Docker CLI directly:
+
+```bash
+docker build -t vr-solar-system-lab .
+docker run -p 8080:80 vr-solar-system-lab
+```
+
+Then open **http://localhost:8080** in your browser (works completely offline with zero external runtime dependencies!).
+
+---
+
 ##  Run Locally (Desktop)
 
 Requires **Java 8 or newer** (JDK/JRE):
