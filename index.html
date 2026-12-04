@@ -4,187 +4,354 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VR 3D Solar System Explorer & Astrophysics Lab</title>
-
-  <!-- Speed up connection & asset discovery -->
-  <link rel="dns-prefetch" href="https://cjrtnc.leaningtech.com" />
-  <link rel="preconnect" href="https://cjrtnc.leaningtech.com" crossorigin />
-  <link rel="preload" href="https://cjrtnc.leaningtech.com/4.0/loader.js" as="script" />
-  <link rel="preload" href="./SolarSystemAR.jar" as="fetch" crossorigin />
-
-  <script src="https://cjrtnc.leaningtech.com/4.0/loader.js"></script>
   <style>
+    :root {
+      --bg: #070c18;
+      --panel: #0d1526;
+      --card: #121e36;
+      --border: rgba(0, 224, 255, 0.26);
+      --cyan: #00e8ff;
+      --green: #41f091;
+      --gold: #ffcd4b;
+      --text: #e8f2fc;
+      --muted: #93b2d1;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #060914;
-      color: #e8f2fc;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    #app-stage {
-      width: 100vw;
-      height: 100dvh;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #loading-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 42%, #0e172e 0%, #060914 70%);
+    .app-shell {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 24px;
-      text-align: center;
-      transition: opacity 0.4s ease;
+      width: 100vw;
+      height: 100dvh;
     }
-    #loading-overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .spinner {
-      width: 46px;
-      height: 46px;
-      border: 3px solid rgba(0, 232, 255, 0.2);
-      border-top-color: #00e8ff;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    h1 {
-      font-size: clamp(1.05rem, 3.8vw, 1.55rem);
-      color: #00e8ff;
-      letter-spacing: 0.04em;
-    }
-    p {
-      max-width: 420px;
-      font-size: 0.9rem;
-      color: #9bb8d6;
-      line-height: 1.5;
-    }
-    .progress-wrap {
-      width: min(320px, 82vw);
-      height: 6px;
-      background: rgba(0, 232, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 12%;
-      background: linear-gradient(90deg, #00c4ff, #41f091);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-    .badge-row {
+    /* Top scrollable bar (works cleanly on Desktop & Mobile) */
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 4px;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
     }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(0, 232, 255, 0.12);
-      border: 1px solid rgba(0, 232, 255, 0.35);
-      color: #cceeff;
-      font-size: 0.78rem;
-      text-decoration: none;
+    .top-bar::-webkit-scrollbar { height: 4px; }
+    .top-bar::-webkit-scrollbar-thumb { background: rgba(0,232,255,0.35); border-radius: 4px; }
+    .brand {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      margin-right: 6px;
     }
-    .pill:hover { background: rgba(0, 232, 255, 0.24); }
-    #floating-dl {
-      position: fixed;
-      bottom: 8px;
-      right: 10px;
-      z-index: 50;
-      opacity: 0.82;
+    #planet-buttons { display: inline-flex; gap: 5px; }
+    .nav-btn {
+      background: #172642;
+      color: var(--text);
+      border: 1px solid rgba(0, 232, 255, 0.32);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover { background: #21375e; }
+    .nav-btn.accent {
+      background: var(--cyan);
+      color: #070c18;
+      border-color: var(--cyan);
+    }
+    .nav-btn.accent:hover { filter: brightness(1.1); }
+
+    /* Main split area: Desktop side-by-side, Mobile stacked */
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+    }
+    #canvas-wrap {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      background: #020308;
+    }
+    #solar-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #solar-canvas:active { cursor: grabbing; }
+
+    /* 4-Tab Learning Hub */
+    #learning-hub {
+      width: 375px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      min-height: 0;
+    }
+    #learning-hub.collapsed { display: none; }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 7px 8px;
+      background: #09101f;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      background: #15233d;
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #070c18;
+    }
+
+    .tab-pane {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      gap: 9px;
+      flex-direction: column;
+    }
+    .tab-pane.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+    .card.green { background: #0d262c; border-color: rgba(65, 240, 145, 0.45); color: var(--green); font-weight: 600; font-size: 12px; line-height: 1.45; }
+    .card.gold { border-color: rgba(255, 205, 75, 0.45); }
+
+    .planet-header { display: flex; align-items: center; gap: 11px; }
+    #planet-swatch {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    #p-title { color: var(--cyan); font-size: 15px; font-weight: 800; }
+    #p-type { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .kv-grid { display: flex; flex-direction: column; gap: 5px; }
+    .kv-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .kv-row span:first-child { color: var(--muted); font-weight: 600; }
+    .kv-row span:last-child { font-family: ui-monospace, Consolas, monospace; text-align: right; }
+
+    .pre-wrap { white-space: pre-line; font-size: 12px; line-height: 1.45; color: var(--text); }
+
+    .sec-title { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--cyan); margin-bottom: 7px; }
+    .sec-title.gold { color: var(--gold); }
+
+    .calc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .calc-row input {
+      width: 72px; padding: 4px 6px; border-radius: 5px;
+      background: #091121; color: var(--text); border: 1px solid var(--border); font-weight: 700;
+    }
+    #calc-result { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text); font-weight: 700; }
+
+    /* Compare Tab */
+    .cmp-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cmp-pickers select {
+      background: #0d1930; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; font-size: 12px; font-weight: 600;
+    }
+    .cmp-metric { margin-bottom: 12px; }
+    .cmp-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 5px; }
+    .cmp-head .gold { color: var(--gold); font-family: ui-monospace, Consolas, monospace; }
+    .cmp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
+    .cmp-bar { height: 12px; border-radius: 4px; min-width: 6px; max-width: 52%; transition: width 0.25s; }
+
+    /* Physics Lab */
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 12px; }
+    .chk-grid label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 6px 0 8px; }
+    #kepler-table {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: var(--green);
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    /* Quiz & Missions */
+    #mission-prompt { font-size: 12.5px; line-height: 1.45; margin-bottom: 6px; }
+    .mission-fb { font-size: 12px; font-weight: 700; color: var(--gold); }
+    .mission-fb.ok { color: var(--green); }
+    #quiz-question { font-size: 13px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+    #quiz-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .quiz-opt {
+      text-align: left; padding: 8px 10px; border-radius: 6px;
+      background: #172744; color: var(--text); border: 1px solid rgba(0,232,255,0.28);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .quiz-opt:hover { background: #21375f; }
+    .quiz-opt.correct { background: #1e7c48 !important; border-color: var(--green); }
+    .quiz-opt.wrong { background: #8c2a2a !important; border-color: #ff6b6b; }
+    .quiz-explain { font-size: 12px; line-height: 1.4; margin-bottom: 8px; min-height: 16px; }
+    .quiz-explain.ok { color: var(--green); }
+    .quiz-explain.err { color: #ff9a90; }
+    .quiz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Responsive Mobile Portrait / Narrow Layout */
+    @media (max-width: 840px) {
+      .main-area { flex-direction: column; }
+      #canvas-wrap { flex: 1 1 52%; }
+      #learning-hub {
+        width: 100%;
+        flex: 0 0 48%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
     }
   </style>
 </head>
-<body>
-  <div id="loading-overlay">
-    <div class="spinner"></div>
-    <h1>VR 3D SOLAR SYSTEM EXPLORER &amp; ASTROPHYSICS LAB</h1>
-    <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
-    <p id="status-text">Connecting to WebAssembly runtime (first load caches for instant repeat visits)...</p>
-    <div class="badge-row">
-      <span class="pill">VR Stereo 3D &amp; Deep Space</span>
-      <span class="pill">Responsive Desktop &amp; Mobile</span>
-      <a class="pill" href="./SolarSystemAR.jar" download>Download Desktop JAR</a>
-    </div>
+<body onload="main()">
+  <div class="app-shell">
+    <header class="top-bar">
+      <span class="brand">VR SOLAR LAB</span>
+      <div id="planet-buttons"></div>
+      <button id="btn-tour" class="nav-btn accent">Guided Tour</button>
+      <button id="btn-reset" class="nav-btn">Reset</button>
+      <button id="btn-toggle-lab" class="nav-btn">Hide Lab</button>
+      <a class="nav-btn" href="./SolarSystemAR.jar" download style="text-decoration:none;">Desktop JAR</a>
+    </header>
+
+    <main class="main-area">
+      <section id="canvas-wrap">
+        <canvas id="solar-canvas"></canvas>
+      </section>
+
+      <aside id="learning-hub">
+        <div class="tab-bar">
+          <button id="tab-btn-inspect" class="tab-btn active">Inspect</button>
+          <button id="tab-btn-compare" class="tab-btn">Compare</button>
+          <button id="tab-btn-physics" class="tab-btn">Physics</button>
+          <button id="tab-btn-quiz" class="tab-btn">Quiz</button>
+        </div>
+
+        <!-- TAB 1: INSPECT -->
+        <div id="tab-inspect" class="tab-pane active">
+          <div class="card planet-header">
+            <div id="planet-swatch"></div>
+            <div>
+              <div id="p-title">VR SOLAR SYSTEM LAB</div>
+              <div id="p-type">Heliocentric Deep Space Overview</div>
+            </div>
+          </div>
+
+          <div class="card kv-grid">
+            <div class="kv-row"><span>Distance</span><span id="v-dist">—</span></div>
+            <div class="kv-row"><span>Light Time</span><span id="v-light">—</span></div>
+            <div class="kv-row"><span>Orbital Period</span><span id="v-period">—</span></div>
+            <div class="kv-row"><span>Orbital Speed</span><span id="v-speed">—</span></div>
+            <div class="kv-row"><span>Gravity (g)</span><span id="v-grav">—</span></div>
+            <div class="kv-row"><span>Escape Vel</span><span id="v-esc">—</span></div>
+            <div class="kv-row"><span>Axial Tilt</span><span id="v-tilt">—</span></div>
+            <div class="kv-row"><span>Temperature</span><span id="v-temp">—</span></div>
+          </div>
+
+          <div class="card pre-wrap" id="p-atm"></div>
+          <div class="card green" id="p-takeaway"></div>
+
+          <div class="card gold">
+            <div class="sec-title gold">GRAVITY WEIGHT &amp; AGE CALCULATOR</div>
+            <div class="calc-row">
+              <label for="mass-input">Your Earth Mass (kg):</label>
+              <input id="mass-input" type="number" value="65" min="10" max="250" step="5" />
+            </div>
+            <div id="calc-result">Select a planet to calculate!</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: COMPARE -->
+        <div id="tab-compare" class="tab-pane">
+          <div class="sec-title">SIDE-BY-SIDE PLANET COMPARATOR</div>
+          <div class="cmp-pickers">
+            <select id="comp-a"></select>
+            <select id="comp-b"></select>
+          </div>
+          <div class="card" id="compare-results"></div>
+        </div>
+
+        <!-- TAB 3: PHYSICS LAB -->
+        <div id="tab-physics" class="tab-pane">
+          <div class="card">
+            <div class="sec-title">3D ASTROPHYSICS OVERLAYS</div>
+            <div class="chk-grid">
+              <label><input id="chk-habitable" type="checkbox" checked /> Habitable Zone</label>
+              <label><input id="chk-vectors" type="checkbox" /> v &amp; Fg Vectors</label>
+              <label><input id="chk-perihelion" type="checkbox" /> Perihelion/Aphel.</label>
+              <label><input id="chk-orbits" type="checkbox" checked /> Orbital Paths</label>
+              <label><input id="chk-labels" type="checkbox" checked /> Planet Labels</label>
+              <label><input id="chk-asteroids" type="checkbox" checked /> Asteroid Belt</label>
+              <label><input id="chk-vr-stereo" type="checkbox" /> VR Stereo 3D</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="speed-label" class="sec-title">Time Speed: 1.0x</div>
+            <input id="speed-slider" type="range" min="-40" max="80" value="10" />
+            <button id="btn-pause" class="nav-btn accent" style="width:100%;">Pause Orbits</button>
+          </div>
+
+          <div class="card gold">
+            <div class="sec-title gold">KEPLER'S 3RD LAW (a³ / T² ≈ 1.00)</div>
+            <div id="kepler-table"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: QUIZ & MISSIONS -->
+        <div id="tab-quiz" class="tab-pane">
+          <div class="card">
+            <div id="mission-status" class="sec-title">3D DISCOVERY MISSION</div>
+            <div id="mission-prompt"></div>
+            <div id="mission-feedback" class="mission-fb"></div>
+          </div>
+
+          <div class="card gold">
+            <div id="quiz-header" class="sec-title gold">ASTROPHYSICS QUIZ</div>
+            <div id="quiz-question"></div>
+            <div id="quiz-options"></div>
+            <div id="quiz-explain" class="quiz-explain"></div>
+            <div class="quiz-actions">
+              <button id="btn-quiz-show3d" class="nav-btn">Show in 3D</button>
+              <button id="btn-quiz-next" class="nav-btn accent">Next Question →</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
   </div>
 
-  <div id="app-stage"></div>
-
-  <a id="floating-dl" class="pill" href="https://github.com/Tharun-Kumaran/solar-system-explorer-java" target="_blank" rel="noopener">GitHub / Source</a>
-
-  <script>
-    // Register Service Worker so repeat visits load nearly instantly from cache
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    (async function bootVRApp() {
-      const statusEl = document.getElementById("status-text");
-      const progBar = document.getElementById("prog-bar");
-      const overlay = document.getElementById("loading-overlay");
-      const stage = document.getElementById("app-stage");
-
-      function setProgress(pct, msg) {
-        progBar.style.width = pct + "%";
-        if (msg) statusEl.textContent = msg;
-      }
-
-      try {
-        setProgress(25, "Initializing WebAssembly JVM...");
-        await cheerpjInit({
-          version: 8,
-          status: "none",
-          enableInputMethods: false
-        });
-
-        setProgress(65, "Creating responsive 3D display...");
-        const w = Math.max(360, window.innerWidth);
-        const h = Math.max(520, window.innerHeight);
-        cheerpjCreateDisplay(w, h, stage);
-
-        let basePath = window.location.pathname;
-        if (basePath.endsWith("index.html")) {
-          basePath = basePath.slice(0, -"index.html".length);
-        }
-        if (!basePath.endsWith("/")) basePath += "/";
-        const jarPath = "/app" + basePath + "SolarSystemAR.jar";
-
-        setProgress(85, "Starting VR 3D Solar System Lab...");
-
-        // Detect when CheerpJ actually attaches & renders the display canvas
-        const obs = new MutationObserver(() => {
-          const canvas = stage.querySelector("canvas");
-          if (canvas && canvas.width > 0) {
-            setProgress(100, "Ready!");
-            setTimeout(() => overlay.classList.add("hidden"), 450);
-            obs.disconnect();
-          }
-        });
-        obs.observe(stage, { childList: true, subtree: true });
-
-        // Fallback safety hide after 10s
-        setTimeout(() => overlay.classList.add("hidden"), 10000);
-
-        await cheerpjRunJar(jarPath);
-      } catch (err) {
-        statusEl.innerHTML =
-          "Could not start WebAssembly runtime: " + err +
-          "<br><br>You can download and run <code>SolarSystemAR.jar</code> locally with <code>java -jar SolarSystemAR.jar</code>.";
-      }
-    })();
-  </script>
+  <!-- Compiled from 100% Java via TeaVM (loads instantly!) -->
+  <script src="./web/classes.js"></script>
 </body>
 </html>
